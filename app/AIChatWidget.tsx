@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { playCue } from "./soundCue";
 
 type ChatRole = "bot" | "user";
 
@@ -129,11 +130,13 @@ export default function AIChatWidget() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    playCue("tap");
     submitText(draft);
     setDraft("");
   };
 
   const goToSection = (href: string) => {
+    playCue("tap");
     const target = document.querySelector<HTMLElement>(href);
     if (!target) return;
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 78, behavior: "smooth" });
@@ -144,7 +147,10 @@ export default function AIChatWidget() {
       <button
         type="button"
         className={`ai-chat-launcher${isOpen ? " is-open" : ""}`}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          playCue(isOpen ? "tap" : "open");
+          setIsOpen((current) => !current);
+        }}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
       >
@@ -164,7 +170,15 @@ export default function AIChatWidget() {
                 <span>Usually replies instantly</span>
               </div>
             </div>
-            <button type="button" className="ai-chat-close" onClick={() => setIsOpen(false)} aria-label="Close chat">
+            <button
+              type="button"
+              className="ai-chat-close"
+              onClick={() => {
+                playCue("tap");
+                setIsOpen(false);
+              }}
+              aria-label="Close chat"
+            >
               <i className="bi bi-x-lg" aria-hidden="true" />
             </button>
           </div>
@@ -200,7 +214,10 @@ export default function AIChatWidget() {
                 type="button"
                 className="ai-chat-prompt"
                 key={quick.label}
-                onClick={() => submitText(quick.prompt)}
+                onClick={() => {
+                  playCue("tap");
+                  submitText(quick.prompt);
+                }}
                 disabled={isTyping}
               >
                 {quick.label}

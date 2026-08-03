@@ -2,18 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import AOS from "aos";
+import { isSoundEnabled, loadSoundPreference, playCue, setSoundEnabled } from "./soundCue";
+import Product3DCard from "./Product3DCard";
 
 type LightboxContent = {
   src: string;
   title: string;
   subtitle: string;
+  interactive: boolean;
 };
 
 export default function ClientEffects() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxContent | null>(null);
   const [introStage, setIntroStage] = useState<"loading" | "leaving" | "done">("loading");
+  const [soundOn, setSoundOn] = useState(true);
   const lightboxCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setSoundOn(loadSoundPreference());
+  }, []);
+
+  const toggleSound = () => {
+    const next = !isSoundEnabled();
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) playCue("open", true);
+  };
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,6 +72,7 @@ export default function ClientEffects() {
       if (!navbarToggler || !navbarCollapse) return;
       const expanded = navbarCollapse.classList.toggle("show");
       navbarToggler.setAttribute("aria-expanded", String(expanded));
+      if (expanded) playCue("open");
     };
     const handleDocumentClick = (event: MouseEvent) => {
       if (navbarCollapse?.classList.contains("show") && !mainNav?.contains(event.target as Node)) {
@@ -74,6 +90,8 @@ export default function ClientEffects() {
     if (reducedMotion) {
       productItems.forEach((item) => item.style.setProperty("--reveal", "1"));
     }
+
+    const scrollPin = document.querySelector<HTMLElement>(".scroll-pin");
 
     let scrollFrame = 0;
     const updateScrollEffects = () => {
@@ -96,6 +114,17 @@ export default function ClientEffects() {
           const itemProgress = Math.min(Math.max((revealStart - rect.top) / (revealStart - revealEnd), 0), 1);
           item.style.setProperty("--reveal", String(itemProgress));
         });
+
+        if (scrollPin) {
+          const pinRect = scrollPin.getBoundingClientRect();
+          const pinDistance = pinRect.height - viewportHeight;
+          const pinProgress = pinDistance > 0 ? Math.min(Math.max(-pinRect.top / pinDistance, 0), 1) : 0;
+          const stage1 = Math.min(Math.max(1 - pinProgress / 0.45, 0), 1);
+          const stage2 = Math.min(Math.max((pinProgress - 0.5) / 0.4, 0), 1);
+          scrollPin.style.setProperty("--pin-progress", String(pinProgress));
+          scrollPin.style.setProperty("--pin-stage1", String(stage1));
+          scrollPin.style.setProperty("--pin-stage2", String(stage2));
+        }
       }
       scrollFrame = 0;
     };
@@ -140,19 +169,51 @@ export default function ClientEffects() {
     };
     anchors.forEach((anchor) => anchor.addEventListener("click", handleAnchorClick));
 
+    const soundTargets = Array.from(document.querySelectorAll<HTMLElement>("[data-sound]"));
+    const handleSoundTarget = (event: Event) => {
+      const cue = (event.currentTarget as HTMLElement).dataset.sound as "tap" | "open" | "success" | undefined;
+      if (cue) playCue(cue);
+    };
+    soundTargets.forEach((target) => target.addEventListener("click", handleSoundTarget));
+
+    const heroContent = document.querySelector<HTMLElement>(".hero-section > .container");
     const handleHeroPointer = (event: PointerEvent) => {
       if (!hero || reducedMotion) return;
       const x = (event.clientX / window.innerWidth - 0.5) * 12;
       const y = (event.clientY / window.innerHeight - 0.5) * 8;
       hero.style.setProperty("--hero-x", `${x}px`);
       hero.style.setProperty("--hero-y", `${y}px`);
+      heroContent?.style.setProperty("--hero-tilt-x", `${(event.clientY / window.innerHeight - 0.5) * -3.5}deg`);
+      heroContent?.style.setProperty("--hero-tilt-y", `${(event.clientX / window.innerWidth - 0.5) * 3.5}deg`);
     };
     const resetHeroPointer = () => {
       hero?.style.setProperty("--hero-x", "0px");
       hero?.style.setProperty("--hero-y", "0px");
+      heroContent?.style.setProperty("--hero-tilt-x", "0deg");
+      heroContent?.style.setProperty("--hero-tilt-y", "0deg");
     };
     hero?.addEventListener("pointermove", handleHeroPointer);
     hero?.addEventListener("pointerleave", resetHeroPointer);
+
+    const tiltItems = Array.from(document.querySelectorAll<HTMLElement>(".tilt-3d"));
+    const handleTiltPointer = (event: PointerEvent) => {
+      if (reducedMotion) return;
+      const el = event.currentTarget as HTMLElement;
+      const bounds = el.getBoundingClientRect();
+      const localX = event.clientX - bounds.left;
+      const localY = event.clientY - bounds.top;
+      el.style.setProperty("--tilt-x", `${((localY / bounds.height) - 0.5) * -10}deg`);
+      el.style.setProperty("--tilt-y", `${((localX / bounds.width) - 0.5) * 10}deg`);
+    };
+    const resetTiltPointer = (event: PointerEvent) => {
+      const el = event.currentTarget as HTMLElement;
+      el.style.setProperty("--tilt-x", "0deg");
+      el.style.setProperty("--tilt-y", "0deg");
+    };
+    tiltItems.forEach((item) => {
+      item.addEventListener("pointermove", handleTiltPointer);
+      item.addEventListener("pointerleave", resetTiltPointer);
+    });
 
     const serviceCards = Array.from(document.querySelectorAll<HTMLElement>(".service-card-modern"));
     const handleCardPointer = (event: PointerEvent) => {
@@ -174,6 +235,25 @@ export default function ClientEffects() {
     serviceCards.forEach((card) => {
       card.addEventListener("pointermove", handleCardPointer);
       card.addEventListener("pointerleave", resetCardPointer);
+    });
+
+    const handleProductPointer = (event: PointerEvent) => {
+      if (reducedMotion) return;
+      const card = event.currentTarget as HTMLElement;
+      const bounds = card.getBoundingClientRect();
+      const localX = event.clientX - bounds.left;
+      const localY = event.clientY - bounds.top;
+      card.style.setProperty("--tilt-x", `${((localY / bounds.height) - 0.5) * -16}deg`);
+      card.style.setProperty("--tilt-y", `${((localX / bounds.width) - 0.5) * 16}deg`);
+    };
+    const resetProductPointer = (event: PointerEvent) => {
+      const card = event.currentTarget as HTMLElement;
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+    };
+    productItems.forEach((item) => {
+      item.addEventListener("pointermove", handleProductPointer);
+      item.addEventListener("pointerleave", resetProductPointer);
     });
 
     const counterFrames: number[] = [];
@@ -212,12 +292,14 @@ export default function ClientEffects() {
         src: trigger.dataset.lightboxSrc ?? "",
         title: trigger.dataset.lightboxTitle ?? "Morgan Design BD",
         subtitle: trigger.dataset.lightboxSubtitle ?? "",
+        interactive: trigger.dataset.lightboxInteractive === "true",
       });
     };
     const handleLightboxKeydown = (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       openLightbox(event);
+      playCue("open");
     };
     lightboxTriggers.forEach((trigger) => {
       trigger.addEventListener("click", openLightbox);
@@ -244,6 +326,7 @@ export default function ClientEffects() {
         submitButton.classList.remove("btn-premium-dark");
         submitButton.classList.add("btn-success");
         if (formStatus) formStatus.textContent = "Thank you. Our team will be in touch shortly.";
+        playCue("success");
         form.reset();
         resetTimer = setTimeout(() => {
           submitButton.innerHTML = originalMarkup;
@@ -303,11 +386,20 @@ export default function ClientEffects() {
       document.removeEventListener("click", handleDocumentClick);
       document.removeEventListener("keydown", handleGlobalKeydown);
       anchors.forEach((anchor) => anchor.removeEventListener("click", handleAnchorClick));
+      soundTargets.forEach((target) => target.removeEventListener("click", handleSoundTarget));
       hero?.removeEventListener("pointermove", handleHeroPointer);
       hero?.removeEventListener("pointerleave", resetHeroPointer);
       serviceCards.forEach((card) => {
         card.removeEventListener("pointermove", handleCardPointer);
         card.removeEventListener("pointerleave", resetCardPointer);
+      });
+      productItems.forEach((item) => {
+        item.removeEventListener("pointermove", handleProductPointer);
+        item.removeEventListener("pointerleave", resetProductPointer);
+      });
+      tiltItems.forEach((item) => {
+        item.removeEventListener("pointermove", handleTiltPointer);
+        item.removeEventListener("pointerleave", resetTiltPointer);
       });
       sectionObserver.disconnect();
       counterObserver.disconnect();
@@ -360,8 +452,21 @@ export default function ClientEffects() {
       <div className="experience-controls" aria-label="Website controls">
         <button
           type="button"
+          className={`experience-control sound-control${soundOn ? " is-active" : ""}`}
+          onClick={toggleSound}
+          aria-label={soundOn ? "Turn click sounds off" : "Turn click sounds on"}
+          aria-pressed={soundOn}
+        >
+          <i className={`bi ${soundOn ? "bi-volume-up-fill" : "bi-volume-mute-fill"}`} aria-hidden="true" />
+          <span className="control-tooltip">Sound {soundOn ? "on" : "off"}</span>
+        </button>
+        <button
+          type="button"
           className={`experience-control scroll-top-control${showScrollTop ? " is-visible" : ""}`}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => {
+            playCue("tap");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           aria-label="Scroll back to top"
           tabIndex={showScrollTop ? 0 : -1}
         >
@@ -383,14 +488,21 @@ export default function ClientEffects() {
           <button
             type="button"
             className="lightbox-close"
-            onClick={() => setLightbox(null)}
+            onClick={() => {
+              playCue("tap");
+              setLightbox(null);
+            }}
             aria-label="Close image viewer"
             ref={lightboxCloseRef}
           >
             <i className="bi bi-x-lg" aria-hidden="true" />
           </button>
           <div className="lightbox-stage">
-            <img src={lightbox.src} alt={lightbox.title} />
+            {lightbox.interactive ? (
+              <Product3DCard src={lightbox.src} title={lightbox.title} subtitle={lightbox.subtitle} />
+            ) : (
+              <img src={lightbox.src} alt={lightbox.title} />
+            )}
             <div className="lightbox-caption">
               <span>{lightbox.subtitle}</span>
               <h2 id="lightboxTitle">{lightbox.title}</h2>

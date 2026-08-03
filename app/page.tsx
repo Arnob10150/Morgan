@@ -47,6 +47,21 @@ const products = [
     title: "Textile Materials",
     subtitle: "Fabric Sourcing",
   },
+  {
+    image: "/images/gallery-materials.jpg",
+    title: "Sustainable Fabrics",
+    subtitle: "Eco-Conscious Sourcing",
+  },
+  {
+    image: "/images/gallery-production.jpg",
+    title: "Garment Manufacturing",
+    subtitle: "Precision Craftsmanship",
+  },
+  {
+    image: "/images/about-textile.jpg",
+    title: "Pattern & Design",
+    subtitle: "Tech Pack Development",
+  },
 ];
 
 const stats = [
@@ -64,7 +79,7 @@ export default function Home() {
 
       <nav className="navbar navbar-expand-lg fixed-top" id="mainNav">
         <div className="container-fluid px-lg-5">
-          <a className="navbar-brand font-heading text-white letter-spacing-2" href="#home" data-aos="fade-down">
+          <a className="navbar-brand font-heading text-white letter-spacing-2" href="#home" data-aos="fade-down" data-sound="tap">
             MORGAN <span className="fw-semibold text-accent">DESIGN BD</span>
           </a>
           <button
@@ -89,7 +104,7 @@ export default function Home() {
                 ["contact", "Contact"],
               ].map(([id, label]) => (
                 <li className="nav-item" key={id}>
-                  <a className="nav-link" href={`#${id}`}>{label}</a>
+                  <a className="nav-link" href={`#${id}`} data-sound="tap">{label}</a>
                 </li>
               ))}
             </ul>
@@ -126,17 +141,17 @@ export default function Home() {
                 Delivering world-class garment sourcing, product development, and manufacturing excellence from Bangladesh to the world.
               </p>
               <div className="d-flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="600">
-                <a href="#contact" className="btn btn-accent-solid d-inline-flex align-items-center gap-2">
+                <a href="#contact" className="btn btn-accent-solid d-inline-flex align-items-center gap-2" data-sound="tap">
                   Contact Us <i className="bi bi-arrow-up-right cta-icon" aria-hidden="true" />
                 </a>
-                <a href="#services" className="btn btn-premium btn-premium-light d-inline-flex align-items-center gap-2">
+                <a href="#services" className="btn btn-premium btn-premium-light d-inline-flex align-items-center gap-2" data-sound="tap">
                   Our Services <i className="bi bi-grid cta-icon" aria-hidden="true" />
                 </a>
               </div>
             </div>
           </div>
         </div>
-        <a href="#about" className="hero-scroll-cue text-white text-decoration-none" aria-label="Scroll to our story">
+        <a href="#about" className="hero-scroll-cue text-white text-decoration-none" aria-label="Scroll to our story" data-sound="tap">
           <span>Scroll to discover</span>
           <i className="bi bi-arrow-down" aria-hidden="true" />
         </a>
@@ -171,12 +186,12 @@ export default function Home() {
               <p className="text-secondary mb-5 fw-light">
                 We are a trusted B2B partner for international fashion brands, offering end-to-end apparel sourcing, rigorous quality control, and seamless logistics. Our commitment to sustainable practices and unparalleled craftsmanship ensures your brand&apos;s vision is brought to life flawlessly.
               </p>
-              <a href="#services" className="link-arrow text-primary text-decoration-none text-uppercase letter-spacing-2 fw-medium">
+              <a href="#services" className="link-arrow text-primary text-decoration-none text-uppercase letter-spacing-2 fw-medium" data-sound="tap">
                 Explore Our Capabilities <i className="bi bi-arrow-right ms-2" />
               </a>
             </div>
             <div className="col-lg-7" data-aos="fade-left">
-              <div className="position-relative about-image-stage">
+              <div className="position-relative about-image-stage tilt-3d">
                 <img
                   src="/images/about-textile.jpg"
                   alt="Textile Design Process"
@@ -235,7 +250,7 @@ export default function Home() {
           </div>
           <div className="row g-0 product-grid">
             {products.map((product, index) => (
-              <div className="col-md-4" key={product.title}>
+              <div className="col-md-6 col-lg-4" key={product.title}>
                 <div
                   role="button"
                   tabIndex={0}
@@ -243,13 +258,15 @@ export default function Home() {
                   data-lightbox-src={product.image}
                   data-lightbox-title={product.title}
                   data-lightbox-subtitle={product.subtitle}
+                  data-lightbox-interactive="true"
+                  data-sound="open"
                   aria-label={`Open ${product.title} image`}
                 >
                   <Image
                     src={product.image}
                     alt=""
                     fill
-                    sizes="(max-width: 767px) 100vw, 33vw"
+                    sizes="(max-width: 767px) 100vw, (max-width: 991px) 50vw, 33vw"
                     className="product-img"
                     loading="eager"
                   />
@@ -267,39 +284,54 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="atelier-feature" aria-labelledby="atelier-title">
-        <Image
-          src="/images/morgan-atelier-editorial.png"
-          alt="A textile specialist carefully inspecting premium navy fabric in a modern atelier"
-          fill
-          sizes="100vw"
-          className="atelier-feature-image"
-        />
-        <div className="atelier-feature-overlay" aria-hidden="true" />
-        <div className="container position-relative z-1">
-          <div className="row min-vh-75 align-items-center">
-            <div className="col-lg-6 py-5" data-aos="fade-right">
-              <div className="section-kicker text-accent text-uppercase letter-spacing-2 mb-4">
-                <i className="bi bi-stars" aria-hidden="true" /> Made with intention
-              </div>
-              <h2 className="atelier-title text-white font-heading display-4 mb-4" id="atelier-title">
-                Craft in every thread.<br /><span>Precision at every stage.</span>
-              </h2>
-              <p className="text-white-50 lead fw-light mb-5 max-w-600">
-                From the first fabric touch to the final shipment, our specialists protect the detail, consistency, and finish that premium brands demand.
-              </p>
-              <div className="atelier-process" aria-label="Our production approach">
-                <span><i className="bi bi-palette2" aria-hidden="true" />Material</span>
-                <i className="bi bi-arrow-right" aria-hidden="true" />
-                <span><i className="bi bi-scissors" aria-hidden="true" />Craft</span>
-                <i className="bi bi-arrow-right" aria-hidden="true" />
-                <span><i className="bi bi-patch-check" aria-hidden="true" />Assurance</span>
+      <div className="scroll-pin">
+        <div className="scroll-pin-sticky">
+          <section className="atelier-feature" aria-labelledby="atelier-title">
+            <Image
+              src="/images/morgan-atelier-editorial.png"
+              alt="A textile specialist carefully inspecting premium navy fabric in a modern atelier"
+              fill
+              sizes="100vw"
+              className="atelier-feature-image"
+            />
+            <div className="atelier-feature-overlay" aria-hidden="true" />
+            <div className="container position-relative z-1">
+              <div className="row min-vh-75 align-items-center atelier-stage-grid">
+                <div className="col-lg-6 py-5 atelier-stage atelier-stage-1">
+                  <div className="section-kicker text-accent text-uppercase letter-spacing-2 mb-4">
+                    <i className="bi bi-stars" aria-hidden="true" /> Made with intention
+                  </div>
+                  <h2 className="atelier-title text-white font-heading display-4 mb-4" id="atelier-title">
+                    Craft in every thread.<br /><span>Precision at every stage.</span>
+                  </h2>
+                  <p className="text-white-50 lead fw-light mb-5 max-w-600">
+                    From the first fabric touch to the final shipment, our specialists protect the detail, consistency, and finish that premium brands demand.
+                  </p>
+                  <div className="atelier-process" aria-label="Our production approach">
+                    <span><i className="bi bi-palette2" aria-hidden="true" />Material</span>
+                    <i className="bi bi-arrow-right" aria-hidden="true" />
+                    <span><i className="bi bi-scissors" aria-hidden="true" />Craft</span>
+                    <i className="bi bi-arrow-right" aria-hidden="true" />
+                    <span><i className="bi bi-patch-check" aria-hidden="true" />Assurance</span>
+                  </div>
+                </div>
+                <div className="col-lg-6 py-5 atelier-stage atelier-stage-2">
+                  <div className="section-kicker text-accent text-uppercase letter-spacing-2 mb-4">
+                    <i className="bi bi-zoom-in" aria-hidden="true" /> Every detail, verified
+                  </div>
+                  <h2 className="atelier-title text-white font-heading display-4 mb-4">
+                    Zoomed in <br /><span>on perfection.</span>
+                  </h2>
+                  <p className="text-white-50 lead fw-light mb-0 max-w-600">
+                    Stitch density, color consistency, and finish are inspected centimeter by centimeter before a single unit ships.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+            <div className="atelier-side-label" aria-hidden="true">Morgan Standard · 01</div>
+          </section>
         </div>
-        <div className="atelier-side-label" aria-hidden="true">Morgan Standard · 01</div>
-      </section>
+      </div>
 
       <section className="section-padding bg-light-premium border-top border-bottom border-dark-subtle" id="why-us">
         <div className="container">
@@ -309,7 +341,7 @@ export default function Home() {
           </div>
           <div className="row g-4 text-center">
             {stats.map(([value, suffix, title, description], index) => (
-              <div className="col-md-3 col-6" data-aos="fade-up" data-aos-delay={(index + 1) * 100} key={title}>
+              <div className="col-md-3 col-6 tilt-3d" data-aos="fade-up" data-aos-delay={(index + 1) * 100} key={title}>
                 <h3 className="display-4 font-heading fw-light mb-3 text-primary" aria-label={`${value}${suffix} ${title}`}>
                   <span data-counter={value} aria-hidden="true">{value}</span><span className="text-accent" aria-hidden="true">{suffix}</span>
                 </h3>
@@ -331,7 +363,7 @@ export default function Home() {
           </div>
           <div className="row g-4 masonry-gallery">
             <div className="col-md-6" data-aos="fade-up" data-aos-delay="100">
-              <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger overflow-hidden position-relative h-100 w-100 border-0 p-0" data-lightbox-src="/images/gallery-production.jpg" data-lightbox-title="Garment Production" data-lightbox-subtitle="Inside Our Operations" aria-label="Open garment production image">
+              <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger tilt-3d overflow-hidden position-relative h-100 w-100 border-0 p-0" data-lightbox-src="/images/gallery-production.jpg" data-lightbox-title="Garment Production" data-lightbox-subtitle="Inside Our Operations" data-sound="open" aria-label="Open garment production image">
                 <img src="/images/gallery-production.jpg" className="img-fluid w-100 h-100" style={{ objectFit: "cover" }} alt="Garment Production Line" />
                 <div className="gallery-caption bg-dark-premium text-white p-3">
                   <span className="text-uppercase letter-spacing-1 small">Garment Production</span><i className="bi bi-arrows-angle-expand" aria-hidden="true" />
@@ -341,7 +373,7 @@ export default function Home() {
             <div className="col-md-6" data-aos="fade-up" data-aos-delay="200">
               <div className="row g-4">
                 <div className="col-12">
-                  <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger overflow-hidden position-relative w-100 border-0 p-0" data-lightbox-src="/images/gallery-quality.jpg" data-lightbox-title="Quality Inspection" data-lightbox-subtitle="Inside Our Operations" aria-label="Open quality inspection image">
+                  <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger tilt-3d overflow-hidden position-relative w-100 border-0 p-0" data-lightbox-src="/images/gallery-quality.jpg" data-lightbox-title="Quality Inspection" data-lightbox-subtitle="Inside Our Operations" data-sound="open" aria-label="Open quality inspection image">
                     <img src="/images/gallery-quality.jpg" className="img-fluid w-100" alt="Quality Inspection" />
                     <div className="gallery-caption bg-dark-premium text-white p-3">
                       <span className="text-uppercase letter-spacing-1 small">Quality Inspection</span><i className="bi bi-arrows-angle-expand" aria-hidden="true" />
@@ -349,7 +381,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="col-12">
-                  <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger overflow-hidden position-relative w-100 border-0 p-0" data-lightbox-src="/images/gallery-materials.jpg" data-lightbox-title="Textile Materials" data-lightbox-subtitle="Inside Our Operations" aria-label="Open textile materials image">
+                  <div role="button" tabIndex={0} className="gallery-img-wrapper lightbox-trigger tilt-3d overflow-hidden position-relative w-100 border-0 p-0" data-lightbox-src="/images/gallery-materials.jpg" data-lightbox-title="Textile Materials" data-lightbox-subtitle="Inside Our Operations" data-sound="open" aria-label="Open textile materials image">
                     <img src="/images/gallery-materials.jpg" className="img-fluid w-100" alt="Textile Materials" />
                     <div className="gallery-caption bg-dark-premium text-white p-3">
                       <span className="text-uppercase letter-spacing-1 small">Textile Materials</span><i className="bi bi-arrows-angle-expand" aria-hidden="true" />
@@ -396,7 +428,7 @@ export default function Home() {
               </ul>
             </div>
             <div className="col-lg-7" data-aos="fade-left">
-              <div className="bg-white p-5 shadow-premium contact-form-wrapper">
+              <div className="bg-white p-5 shadow-premium contact-form-wrapper tilt-3d">
                 <h3 className="font-heading text-primary mb-4">Send an Inquiry</h3>
                 <form>
                   <div className="row g-4">
@@ -437,7 +469,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="col-12 mt-4">
-                      <button type="submit" className="btn btn-primary btn-premium btn-premium-dark w-100 py-3 d-flex align-items-center justify-content-center">
+                      <button type="submit" className="btn btn-primary btn-premium btn-premium-dark w-100 py-3 d-flex align-items-center justify-content-center" data-sound="tap">
                         <span>Submit Inquiry</span><i className="bi bi-send ms-2 cta-icon" aria-hidden="true" />
                       </button>
                       <div className="form-status mt-3 text-center" id="formStatus" role="status" aria-live="polite" />
@@ -461,9 +493,9 @@ export default function Home() {
                 Premium apparel sourcing and manufacturing solutions for global fashion brands. Elevating industry standards from Bangladesh.
               </p>
               <div className="d-flex gap-4">
-                <a href="#" className="text-white-50 hover-accent transition" aria-label="LinkedIn"><i className="bi bi-linkedin fs-5" aria-hidden="true" /></a>
-                <a href="#" className="text-white-50 hover-accent transition" aria-label="Instagram"><i className="bi bi-instagram fs-5" aria-hidden="true" /></a>
-                <a href="#" className="text-white-50 hover-accent transition" aria-label="X"><i className="bi bi-twitter-x fs-5" aria-hidden="true" /></a>
+                <a href="#" className="text-white-50 hover-accent transition" aria-label="LinkedIn" data-sound="tap"><i className="bi bi-linkedin fs-5" aria-hidden="true" /></a>
+                <a href="#" className="text-white-50 hover-accent transition" aria-label="Instagram" data-sound="tap"><i className="bi bi-instagram fs-5" aria-hidden="true" /></a>
+                <a href="#" className="text-white-50 hover-accent transition" aria-label="X" data-sound="tap"><i className="bi bi-twitter-x fs-5" aria-hidden="true" /></a>
               </div>
             </div>
             <div className="col-lg-2 col-md-4" data-aos="fade-up" data-aos-delay="100">

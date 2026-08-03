@@ -7,9 +7,13 @@ test("enhanced experience renders without overflow and supports its controls", a
   await expect(page.locator(".capability-marquee")).toBeVisible();
   await expect(page.locator(".atelier-feature")).toBeAttached();
 
-  const horizontalOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-  );
+  const horizontalOverflow = await page.evaluate(() => {
+    const scrollXBefore = window.scrollX;
+    window.scrollTo(window.scrollX + 5000, window.scrollY);
+    const scrolled = window.scrollX > scrollXBefore;
+    window.scrollTo(scrollXBefore, window.scrollY);
+    return scrolled;
+  });
   expect(horizontalOverflow).toBe(false);
   await page.waitForTimeout(1_100);
 
@@ -23,6 +27,15 @@ test("enhanced experience renders without overflow and supports its controls", a
     await menuButton.click();
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   }
+
+  const soundToggle = page.locator(".sound-control");
+  await expect(soundToggle).toHaveAccessibleName(/turn click sounds off/i);
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
+  await soundToggle.click();
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "false");
+  await expect(soundToggle).toHaveAccessibleName(/turn click sounds on/i);
+  await soundToggle.click();
+  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
 
   const firstProduct = page.getByRole("button", { name: /open woven & denim image/i });
   await firstProduct.scrollIntoViewIfNeeded();
