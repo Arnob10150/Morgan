@@ -1,6 +1,8 @@
 import Image from "next/image";
 import ClientEffects from "./ClientEffects";
 import AIChatWidget from "./AIChatWidget";
+import Hero3DExperience from "./Hero3DExperience";
+import InnovationShowcase from "./InnovationShowcase";
 
 const services = [
   {
@@ -97,6 +99,7 @@ export default function Home() {
             <ul className="navbar-nav ms-auto py-4 py-lg-0" data-aos="fade-down" data-aos-delay="100">
               {[
                 ["home", "Home"],
+                ["innovation", "3D Lab"],
                 ["about", "About"],
                 ["services", "Services"],
                 ["products", "Products"],
@@ -118,10 +121,11 @@ export default function Home() {
       >
         <div
           className="hero-media"
-          style={{ backgroundImage: "url('/images/hero-apparel.jpg')" }}
+          style={{ backgroundImage: "url('/images/morgan-quality-studio.png')" }}
           aria-hidden="true"
         />
         <div className="hero-overlay" />
+        <Hero3DExperience />
         <div className="container h-100 position-relative z-1">
           <div className="row h-100 align-items-center">
             <div className="col-lg-10">
@@ -130,22 +134,18 @@ export default function Home() {
                 Global Fashion &amp; Textile Manufacturing
               </div>
               <h1 className="hero-title text-white mb-4" data-aos="fade-up" data-aos-delay="400">
-                <span className="visually-hidden">Elevating Global Apparel Standards.</span>
-                <span className="hero-title-typed" aria-hidden="true">
-                  <span className="hero-typed-line hero-typed-line-1" />
-                  <br />
-                  <span className="hero-typed-line hero-typed-line-2 fw-light" />
-                </span>
+                3D Apparel Sourcing.<br />
+                <span className="fw-light">Animated by Design.</span>
               </h1>
               <p className="lead text-white-50 fw-light mb-5 max-w-600" data-aos="fade-up" data-aos-delay="500">
-                Delivering world-class garment sourcing, product development, and manufacturing excellence from Bangladesh to the world.
+                A redesigned React and Three.js experience with animated fabric motion, floating production cards, and a premium buyer journey from Bangladesh to the world.
               </p>
               <div className="d-flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="600">
                 <a href="#contact" className="btn btn-accent-solid d-inline-flex align-items-center gap-2" data-sound="tap">
                   Contact Us <i className="bi bi-arrow-up-right cta-icon" aria-hidden="true" />
                 </a>
-                <a href="#services" className="btn btn-premium btn-premium-light d-inline-flex align-items-center gap-2" data-sound="tap">
-                  Our Services <i className="bi bi-grid cta-icon" aria-hidden="true" />
+                <a href="#innovation" className="btn btn-premium btn-premium-light d-inline-flex align-items-center gap-2" data-sound="tap">
+                  Explore 3D Lab <i className="bi bi-box cta-icon" aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -173,6 +173,8 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <InnovationShowcase />
 
       <section className="section-padding bg-light-premium" id="about">
         <div className="container">

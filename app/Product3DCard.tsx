@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 type Product3DCardProps = {
   src: string;
@@ -15,6 +15,21 @@ export default function Product3DCard({ src, title, subtitle }: Product3DCardPro
   const startXRef = useRef(0);
   const startRotationRef = useRef(0);
   const movedRef = useRef(false);
+  const autoRotateFrameRef = useRef(0);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const delta = Math.min(now - last, 40);
+      last = now;
+      if (!draggingRef.current) setRotation((current) => current + delta * 0.018);
+      autoRotateFrameRef.current = window.requestAnimationFrame(tick);
+    };
+    autoRotateFrameRef.current = window.requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(autoRotateFrameRef.current);
+  }, []);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
@@ -66,7 +81,7 @@ export default function Product3DCard({ src, title, subtitle }: Product3DCardPro
         </div>
       </div>
       <div className="product-3d-hint" aria-hidden="true">
-        <i className="bi bi-arrow-left-right" /> Drag to rotate
+        <i className="bi bi-arrow-repeat" /> Auto 3D spin - drag to control
       </div>
     </div>
   );
