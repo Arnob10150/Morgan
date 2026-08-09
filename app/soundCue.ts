@@ -6,35 +6,11 @@ type WebkitAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };
 
-let soundEnabled = true;
 let audioContext: AudioContext | null = null;
 let lastCueAt = 0;
 
-export function loadSoundPreference(): boolean {
-  try {
-    const saved = window.localStorage.getItem("morgan-sound");
-    if (saved) soundEnabled = saved === "on";
-  } catch {
-    // Storage may be unavailable (private mode); fall back to the in-memory default.
-  }
-  return soundEnabled;
-}
-
-export function isSoundEnabled(): boolean {
-  return soundEnabled;
-}
-
-export function setSoundEnabled(value: boolean): void {
-  soundEnabled = value;
-  try {
-    window.localStorage.setItem("morgan-sound", value ? "on" : "off");
-  } catch {
-    // Ignore storage failures; the in-memory preference still applies this session.
-  }
-}
-
-export function playCue(cue: SoundCue, force = false): void {
-  if ((!soundEnabled && !force) || document.hidden) return;
+export function playCue(cue: SoundCue): void {
+  if (document.hidden) return;
   const now = performance.now();
   if (now - lastCueAt < 55) return;
   lastCueAt = now;

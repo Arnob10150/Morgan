@@ -7,7 +7,7 @@ The original static website converted to Next.js, React, and strict TypeScript. 
 - Cinematic hero depth, scroll progress, responsive capability marquee, and animated statistics
 - Premium service-card lighting and micro-interactions
 - Keyboard-accessible product and gallery lightboxes
-- Opt-in Web Audio feedback with a persistent sound preference
+- Web Audio interaction feedback on navigation and calls to action
 - Original atelier and woven-denim campaign imagery
 - Local copies of the original photographs for reliable loading
 - Reduced-motion support and responsive overflow protection

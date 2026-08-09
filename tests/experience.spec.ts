@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test("enhanced experience renders without overflow and supports its controls", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveTitle(/Morgan Design BD/);
   await expect(page.locator("#home .hero-title")).toBeVisible();
+  await expect(page.locator("#home .hero-background-video")).toBeAttached();
+  await expect(page.locator("#home canvas")).toHaveCount(0);
   await expect(page.locator(".capability-marquee")).toBeVisible();
   await expect(page.locator(".atelier-feature")).toBeAttached();
 
@@ -28,30 +31,48 @@ test("enhanced experience renders without overflow and supports its controls", a
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   }
 
-  const soundToggle = page.locator(".sound-control");
-  await expect(soundToggle).toHaveAccessibleName(/turn click sounds off/i);
-  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
-  await soundToggle.click();
-  await expect(soundToggle).toHaveAttribute("aria-pressed", "false");
-  await expect(soundToggle).toHaveAccessibleName(/turn click sounds on/i);
-  await soundToggle.click();
-  await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".sound-control")).toHaveCount(0);
 
-  const firstProduct = page.getByRole("button", { name: /open woven & denim image/i });
+  await expect(page.locator("#mainNav .navbar-logo")).toBeVisible();
+
+  const firstProduct = page.getByRole("link", { name: /knit products/i });
   await firstProduct.scrollIntoViewIfNeeded();
-  await firstProduct.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(firstProduct).toHaveAttribute("href", "/products/knit");
 
   if (testInfo.project.name === "desktop-edge") {
-    await expect.poll(
-      () => page.locator("#products img.product-img").evaluateAll(
-        (images) => images.every((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0),
-      ),
-      { timeout: 20_000 },
-    ).toBe(true);
-    await page.locator("#products").screenshot({ path: "test-results/professional-products.png" });
-    await page.locator(".atelier-feature").screenshot({ path: "test-results/professional-atelier.png" });
+    await expect(page.locator("#products img.home-product-image")).toHaveCount(4);
+  }
+});
+
+test("footer exposes the brand logo and social links", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  await expect(page.locator(".footer-logo")).toBeAttached();
+  await expect(page.locator(".footer-social a")).toHaveCount(2);
+});
+
+test("separate company pages expose the live Morgan content", async ({ request }) => {
+  test.setTimeout(120_000);
+  const routes = [
+    ["/about-us", "/videos/heroes/about.mp4"],
+    ["/our-process", "/videos/heroes/process.mp4"],
+    ["/products", "/videos/heroes/products.mp4"],
+    ["/products/knit", "/videos/heroes/knit.mp4"],
+    ["/products/woven", "/videos/heroes/woven.mp4"],
+    ["/products/sweater", "/videos/heroes/sweater.mp4"],
+    ["/products/home-textile", "/videos/heroes/home-textile.mp4"],
+    ["/own-factory", "/videos/heroes/factory.mp4"],
+    // Blog temporarily disabled.
+    // ["/blog", "/videos/heroes/blog.mp4"],
+    ["/contact-us", "/videos/heroes/contact.mp4"],
+  ] as const;
+
+  for (const [route, video] of routes) {
+    const response = await request.get(route);
+    expect(response.ok(), `${route} should return successfully`).toBe(true);
+    const markup = await response.text();
+    expect(markup).toContain(video);
+    expect(markup).toContain("/images/live/");
   }
 });

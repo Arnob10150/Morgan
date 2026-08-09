@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import AOS from "aos";
-import { isSoundEnabled, loadSoundPreference, playCue, setSoundEnabled } from "./soundCue";
+import { playCue } from "./soundCue";
 import Product3DCard from "./Product3DCard";
 
 type LightboxContent = {
@@ -16,23 +18,14 @@ export default function ClientEffects() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxContent | null>(null);
   const [introStage, setIntroStage] = useState<"loading" | "leaving" | "done">("loading");
-  const [soundOn, setSoundOn] = useState(true);
   const lightboxCloseRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setSoundOn(loadSoundPreference());
-  }, []);
-
-  const toggleSound = () => {
-    const next = !isSoundEnabled();
-    setSoundEnabled(next);
-    setSoundOn(next);
-    if (next) playCue("open", true);
-  };
+  const pathname = usePathname();
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
+    // The intro only belongs on the home page: either a first visit or an
+    // arrival from one of the other pages.
+    if (reducedMotion || pathname !== "/") {
       setIntroStage("done");
       return;
     }
@@ -47,7 +40,7 @@ export default function ClientEffects() {
       clearTimeout(doneTimer);
       document.body.classList.remove("intro-locked");
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -96,9 +89,6 @@ export default function ClientEffects() {
     let scrollFrame = 0;
     const updateScrollEffects = () => {
       const scrollTop = window.scrollY;
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollableHeight > 0 ? scrollTop / scrollableHeight : 0;
-      document.documentElement.style.setProperty("--page-progress", String(progress));
       mainNav?.classList.toggle("navbar-scrolled", scrollTop > 50);
       hero?.style.setProperty("--hero-scroll", `${Math.min(scrollTop * 0.075, 34)}px`);
       setShowScrollTop((current) => {
@@ -135,14 +125,15 @@ export default function ClientEffects() {
     updateScrollEffects();
 
     const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#mainNav .nav-link"));
-    const sections = navLinks
+    const sectionLinks = navLinks.filter((link) => Boolean(link.hash));
+    const sections = sectionLinks
       .map((link) => document.querySelector<HTMLElement>(link.hash))
       .filter((section): section is HTMLElement => section !== null);
     const sectionObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          navLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
+          sectionLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
         });
       },
       { rootMargin: "-30% 0px -62%", threshold: 0 },
@@ -436,10 +427,10 @@ export default function ClientEffects() {
 
   return (
     <>
-      {introStage !== "done" && (
+      {pathname === "/" && introStage !== "done" && (
         <div className={`page-intro${introStage === "leaving" ? " page-intro-leaving" : ""}`} aria-hidden="true">
           <div className="page-intro-mark">
-            MORGAN <span>DESIGN BD</span>
+            <Image src="/images/live/logo-white.png" alt="Morgan Design BD" width={355} height={77} priority />
           </div>
           <div className="page-intro-rule" />
           <div className="page-intro-panel page-intro-panel-a" />
@@ -447,19 +438,7 @@ export default function ClientEffects() {
         </div>
       )}
 
-      <div className="page-progress" aria-hidden="true"><span /></div>
-
       <div className="experience-controls" aria-label="Website controls">
-        <button
-          type="button"
-          className={`experience-control sound-control${soundOn ? " is-active" : ""}`}
-          onClick={toggleSound}
-          aria-label={soundOn ? "Turn click sounds off" : "Turn click sounds on"}
-          aria-pressed={soundOn}
-        >
-          <i className={`bi ${soundOn ? "bi-volume-up-fill" : "bi-volume-mute-fill"}`} aria-hidden="true" />
-          <span className="control-tooltip">Sound {soundOn ? "on" : "off"}</span>
-        </button>
         <button
           type="button"
           className={`experience-control scroll-top-control${showScrollTop ? " is-visible" : ""}`}
