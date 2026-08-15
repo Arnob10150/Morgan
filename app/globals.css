@@ -163,6 +163,7 @@ body.intro-locked {
   }
 }
 
+/* Decorative brand pulse disabled — not part of the official Morgan Design logo.
 #mainNav .navbar-brand::after {
   content: "";
   position: absolute;
@@ -179,6 +180,7 @@ body.intro-locked {
 @keyframes brandPulse {
   50% { box-shadow: 0 0 0 9px rgba(197, 168, 128, 0); }
 }
+*/
 
 /* Cinematic hero depth */
 .hero-section {
