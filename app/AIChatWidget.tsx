@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { answer as semanticAnswer, isDisabled, warmUp } from "../lib/ai/engine";
+import { answer as semanticAnswer, warmUp } from "../lib/ai/engine";
 import { loadConversation, saveConversation } from "../lib/ai/session";
 import { detectCapabilities } from "../lib/ai/capabilities";
 import { contactDetails } from "./content";
@@ -125,14 +125,29 @@ const FAQ: FAQEntry[] = [
   },
 ];
 
-function getBotReply(input: string): { text: string; action?: ChatAction } {
+const FALLBACK_REPLY = {
+  text: "Thanks for the message — for detailed requirements, please send us your project details and our team will follow up personally.",
+  action: { label: "Go to Contact", href: "/contact-us" },
+};
+
+function getKeywordReply(input: string): { text: string; action?: ChatAction } | null {
   const lower = input.toLowerCase();
   const match = FAQ.find((entry) => entry.keywords.some((keyword) => lower.includes(keyword)));
   if (match) return { text: match.reply, action: match.action };
-  return {
-    text: "Thanks for the message — for detailed requirements, please send us your project details and our team will follow up personally.",
-    action: { label: "Go to Contact", href: "/contact-us" },
-  };
+  return null;
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T | null> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timeoutId = setTimeout(() => resolve(null), timeoutMs);
+  });
+
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 export default function AIChatWidget() {
@@ -174,21 +189,6 @@ export default function AIChatWidget() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, isTyping]);
 
-  // Begin loading the model as soon as the panel opens, so the first answer is
-  // ready by the time the visitor finishes typing.
-  useEffect(() => {
-    if (!isOpen) return;
-    if (!detectCapabilities().supported) return;
-
-    warmUp((update) => {
-      if (typeof update.progress === "number" && update.progress < 100) {
-        setLoadPercent(Math.round(update.progress));
-      } else if (update.status === "ready" || update.progress === 100) {
-        setLoadPercent(null);
-      }
-    });
-  }, [isOpen]);
-
   const submitText = useCallback(
     async (rawText: string) => {
       const text = rawText.trim();
@@ -197,7 +197,32 @@ export default function AIChatWidget() {
       setMessages((current) => [...current, { id: nextId.current++, role: "user", text }]);
       setIsTyping(true);
 
-      const semantic = detectCapabilities().supported ? await semanticAnswer(text, lastTopic.current) : null;
+      const keywordReply = getKeywordReply(text);
+      if (keywordReply) {
+        setMessages((current) => [
+          ...current,
+          { id: nextId.current++, role: "bot", text: keywordReply.text, action: keywordReply.action },
+        ]);
+        setIsTyping(false);
+        return;
+      }
+
+      const capabilities = detectCapabilities();
+      if (capabilities.supported) {
+        warmUp((update) => {
+          if (typeof update.progress === "number" && update.progress < 100) {
+            setLoadPercent(Math.round(update.progress));
+          } else if (update.status === "ready" || update.progress === 100) {
+            setLoadPercent(null);
+          }
+        });
+      }
+
+      // A model CDN can be slow or blocked by a browser, firewall, or hosting
+      // network. Never leave the visitor waiting on that external dependency.
+      const semantic = capabilities.supported
+        ? await withTimeout(semanticAnswer(text, lastTopic.current), 10_000)
+        : null;
 
       if (semantic) {
         if (semantic.confident) lastTopic.current = semantic.sources[0]?.title;
@@ -212,14 +237,14 @@ export default function AIChatWidget() {
           },
         ]);
       } else {
-        // No model, or it failed to load — the original keyword answers still work.
-        const reply = getBotReply(text);
+        // No model, or it failed to load — the contact fallback still works.
         setMessages((current) => [
           ...current,
-          { id: nextId.current++, role: "bot", text: reply.text, action: reply.action },
+          { id: nextId.current++, role: "bot", text: FALLBACK_REPLY.text, action: FALLBACK_REPLY.action },
         ]);
       }
 
+      setLoadPercent(null);
       setIsTyping(false);
     },
     [],

@@ -62,6 +62,13 @@ export type Product = {
   icon: string;
 };
 
+const galleryImages = (slug: string, count: number) =>
+  Array.from(
+    { length: count },
+    (_, index) =>
+      `/images/live/products/gallery/${slug}/product-${String(index + 1).padStart(2, "0")}.webp`,
+  );
+
 export const products: Product[] = [
   {
     slug: "knit",
@@ -75,7 +82,7 @@ export const products: Product[] = [
     closingTitle: "Understand Your Demands",
     closingText: "The Knitting industries are booming with the passage of time. We understand our customer's demands and give prioritize their need. Your satisfaction is our responsibility. You can rely on us for quality products",
     image: "/images/live/products/knit-cover.jpg",
-    gallery: ["/images/live/products/knit-1.jpg", "/images/live/products/knit-2.jpg", "/images/live/products/knit-3.webp"],
+    gallery: galleryImages("knit", 40),
     pageTitle: "Knitwear Manufacturer & Exporter in Bangladesh - Morgan Design BD",
     icon: "bi-bounding-box-circles",
   },
@@ -91,7 +98,7 @@ export const products: Product[] = [
     closingTitle: "Meet Your Demands",
     closingText: "As fashion design changes, we are making ourselves to keep pace with the demand. We never compromise with quality fabrics and act with the demands as the buyers seek for. We always emphasize on the buyer's satisfaction. We provide quality fabrics products for you that bring success to your business. Keep trust in us and let's work together.",
     image: "/images/live/products/woven-cover.jpg",
-    gallery: ["/images/live/products/woven-1.webp", "/images/live/products/woven-2.webp", "/images/live/products/woven-3.jpg"],
+    gallery: galleryImages("woven", 40),
     pageTitle: "Woven Garments Manufacturer & Exporter in Bangladesh - Morgan Design BD",
     icon: "bi-grid-3x3-gap",
   },
@@ -107,7 +114,7 @@ export const products: Product[] = [
     closingTitle: "Experience the best sweaters",
     closingText: "We are a well-reputed buying agent. We have been regularly exporting fashionable sweaters in Europe and America for more than five years. We relate to more than 15 sweater production houses to face the demand of international buyers. We sort out the best quality and fashionable sweaters from the local market and export them to global buyers as per their requirements.",
     image: "/images/live/products/sweater-cover.jpg",
-    gallery: ["/images/live/products/sweater-1.jpg", "/images/live/products/sweater-2.jpg", "/images/live/products/sweater-3.jpg"],
+    gallery: galleryImages("sweater", 20),
     pageTitle: "Fashionable Sweater Production & Exporter House in Bangladesh - Morgan Design",
     icon: "bi-wind",
   },
@@ -123,7 +130,7 @@ export const products: Product[] = [
     closingTitle: "Meet Your Demands",
     closingText: "Your need our products. We have various products in our Home Textiles category. Our Home Textiles products are sustainable and Eco-friendly. We are related to more than 20 Home Textile manufacturers to meet the demands of international buyers. We sort out the best quality products from the local market and trade internationally with competitive prices.",
     image: "/images/live/products/home-cover.jpg",
-    gallery: ["/images/live/products/home-1.jpg", "/images/live/products/home-2.jpg", "/images/live/products/home-3.jpg"],
+    gallery: galleryImages("home-textile", 33),
     pageTitle: "Home Textile Sourcing Agent in Bangladesh - Morgan Design BD",
     icon: "bi-house-heart",
   },

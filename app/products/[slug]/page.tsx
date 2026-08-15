@@ -61,8 +61,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       </section>
       <section className="live-product-gallery" aria-label={`${product.name} product gallery`}>
         {product.gallery.map((image, index) => (
-          <div className="live-product-gallery-item" data-aos="zoom-in" data-aos-delay={index * 90} key={image}>
-            <Image src={image} alt={`${product.name} product ${index + 1}`} fill sizes="(max-width: 767px) 100vw, 33vw" />
+          <div className="live-product-gallery-item" data-aos="zoom-in" data-aos-delay={(index % 4) * 60} key={image}>
+            <Image src={image} alt={`${product.name} product ${index + 1}`} fill sizes="(max-width: 575px) 50vw, (max-width: 991px) 33vw, 25vw" />
           </div>
         ))}
       </section>

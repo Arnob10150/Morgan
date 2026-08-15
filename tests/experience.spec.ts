@@ -76,6 +76,31 @@ test("separate company pages expose the live Morgan content", async ({ request }
   }
 });
 
+test("product pages expose complete compact galleries", async ({ page }) => {
+  test.setTimeout(120_000);
+  const galleries = [
+    ["knit", 40],
+    ["woven", 40],
+    ["sweater", 20],
+    ["home-textile", 33],
+  ] as const;
+
+  for (const [slug, count] of galleries) {
+    await page.goto(`/products/${slug}`, { waitUntil: "domcontentloaded" });
+    const cards = page.locator(".live-product-gallery-item");
+    await expect(cards, `${slug} should include its full original gallery`).toHaveCount(count);
+
+    const firstCard = cards.first();
+    await firstCard.scrollIntoViewIfNeeded();
+    const size = await firstCard.boundingBox();
+    expect(size?.width, `${slug} images should render as compact cards`).toBeLessThan(400);
+    const lastImageSrc = await cards.last().locator("img").getAttribute("src");
+    expect(decodeURIComponent(lastImageSrc ?? "")).toContain(
+      `/gallery/${slug}/product-${String(count).padStart(2, "0")}.webp`,
+    );
+  }
+});
+
 test("contact hero uses the animated gradient instead of a video", async ({ page }) => {
   await page.goto("/contact-us", { waitUntil: "domcontentloaded" });
 

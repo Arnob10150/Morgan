@@ -1,3 +1,5 @@
+import LazyBackgroundVideo from "./LazyBackgroundVideo";
+
 type PageHeroProps = {
   eyebrow: string;
   title: string;
@@ -10,9 +12,7 @@ export default function PageHero({ eyebrow, title, intro, video, image = "/image
   return (
     <header className="page-hero" style={{ backgroundImage: `url('${image}')` }}>
       <div className="page-hero-media" aria-hidden="true">
-        <video autoPlay muted loop playsInline preload="metadata" poster={image}>
-          <source src={video} type="video/mp4" />
-        </video>
+        <LazyBackgroundVideo src={video} poster={image} />
       </div>
       <div className="page-hero-overlay" aria-hidden="true" />
       <div className="container position-relative z-1">

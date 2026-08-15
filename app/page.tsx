@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Certifications from "./components/Certifications";
 import ContactCta from "./components/ContactCta";
+import LazyBackgroundVideo from "./components/LazyBackgroundVideo";
 import { products, simpleSteps } from "./content";
 
 const advantages = ["A Team of Professionals", "Exclusive Products", "Reasonable Cost", "On-time Delivery"];
@@ -10,9 +11,7 @@ export default function Home() {
     <>
       <header className="hero-section" id="home">
         <div className="hero-media" aria-hidden="true">
-          <video className="hero-background-video" autoPlay muted loop playsInline preload="metadata" poster="/images/live/home/supply.jpg">
-            <source src="/videos/garment-production.mp4" type="video/mp4" />
-          </video>
+          <LazyBackgroundVideo className="hero-background-video" src="/videos/garment-production.mp4" poster="/images/live/home/supply.jpg" />
         </div>
         <div className="hero-overlay" />
         <div className="container h-100 position-relative z-1">
@@ -152,7 +151,7 @@ export default function Home() {
       </section>
 
       <section className="section-padding bg-light-premium atelier-feature" id="process">
-        <Image src="/images/live/home/steps.jpg" alt="" fill sizes="100vw" className="atelier-feature-image" />
+        <Image src="/images/live/home/steps-hd.webp" alt="" fill sizes="100vw" quality={88} className="atelier-feature-image" />
         <div className="atelier-feature-overlay" aria-hidden="true" />
         <div className="container position-relative z-1">
           <div className="row align-items-end mb-5" data-aos="fade-up">
