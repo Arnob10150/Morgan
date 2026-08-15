@@ -47,10 +47,10 @@ export function playCue(cue: SoundCue): void {
     }
   };
 
-  if (cue === "tap") tone(430, 320, 0, 0.075, 0.035);
-  if (cue === "open") tone(310, 560, 0, 0.14, 0.04);
+  if (cue === "tap") tone(430, 320, 0, 0.075, 0.065);
+  if (cue === "open") tone(310, 560, 0, 0.14, 0.075);
   if (cue === "success") {
-    tone(520, 660, 0, 0.18, 0.045);
-    tone(780, 980, 0.1, 0.24, 0.04);
+    tone(520, 660, 0, 0.18, 0.08);
+    tone(780, 980, 0.1, 0.24, 0.07);
   }
 }
