@@ -231,6 +231,7 @@ body.intro-locked {
   display: flex;
   align-items: center;
   gap: 14px;
+  font-size: 0.78rem;
 }
 
 .eyebrow-rule {
@@ -248,7 +249,14 @@ body.intro-locked {
 }
 
 .hero-title {
+  font-size: clamp(2.75rem, 4.5vw, 4rem);
+  line-height: 1.08;
   text-wrap: balance;
+}
+
+.hero-section .lead {
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.6;
 }
 
 .hero-title-typed {
@@ -1461,7 +1469,15 @@ footer .hover-white:focus-visible {
 
   .hero-eyebrow {
     gap: 10px;
-    font-size: 11px;
+    font-size: 0.68rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 9vw, 2.55rem);
+  }
+
+  .hero-section .lead {
+    font-size: 0.95rem;
   }
 
   .eyebrow-rule {
