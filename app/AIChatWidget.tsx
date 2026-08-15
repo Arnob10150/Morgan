@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { answer as semanticAnswer, isDisabled, warmUp } from "../lib/ai/engine";
+import { loadConversation, saveConversation } from "../lib/ai/session";
+import { detectCapabilities } from "../lib/ai/capabilities";
+import { contactDetails } from "./content";
+import { playCue } from "./soundCue";
 
 type ChatRole = "bot" | "user";
 
@@ -14,6 +20,8 @@ type ChatMessage = {
   role: ChatRole;
   text: string;
   action?: ChatAction;
+  /** Pages the answer was drawn from, shown as small links. */
+  sources?: { title: string; href: string }[];
 };
 
 type FAQEntry = {
@@ -28,6 +36,7 @@ const GREETING =
 const QUICK_PROMPTS: { label: string; prompt: string }[] = [
   { label: "Our Services", prompt: "What services do you offer?" },
   { label: "Our Products", prompt: "Show me your products" },
+  { label: "Our Process", prompt: "How do you work?" },
   { label: "Quality & Certs", prompt: "Tell me about your quality standards" },
   { label: "Get a Quote", prompt: "How do I get a quote?" },
   { label: "Contact & Location", prompt: "Where are you located and how can I contact you?" },
@@ -35,48 +44,80 @@ const QUICK_PROMPTS: { label: string; prompt: string }[] = [
 
 const FAQ: FAQEntry[] = [
   {
-    keywords: ["service", "sourcing", "develop", "offer"],
+    keywords: ["service", "sourcing", "develop", "offer", "what do you do"],
     reply:
-      "We offer apparel sourcing, product development, manufacturing, quality control, and global logistics.",
-    action: { label: "View Services", href: "#services" },
+      "We handle product sourcing, product development, manufacturing and logistic support for international fashion and textile businesses.",
+    action: { label: "About Morgan Design", href: "/about-us" },
   },
   {
-    keywords: ["product", "denim", "knitwear", "textile", "fabric"],
+    keywords: ["knit", "knitwear"],
     reply:
-      "Our product lines include Woven & Denim, Knitwear Collections, and Textile Materials.",
-    action: { label: "View Products", href: "#products" },
+      "We run our own knit factory with 10 production lines and work with more than 25 knit production houses.",
+    action: { label: "View Knit", href: "/products/knit" },
   },
   {
-    keywords: ["quality", "aql", "inspection", "certif", "iso", "wrap", "sedex"],
+    keywords: ["woven", "denim", "shirt"],
     reply:
-      "We run rigorous inline and final inspections to AQL standards, backed by ISO 9001, WRAP Gold, and Sedex membership.",
-    action: { label: "See Why Brands Choose Us", href: "#why-us" },
+      "Our woven range covers plain, twill and satin weaves through a network of more than 10 woven garment factories.",
+    action: { label: "View Woven", href: "/products/woven" },
+  },
+  {
+    keywords: ["sweater", "winter", "cardigan"],
+    reply:
+      "We export children's, men's and women's sweaters through our own and associated factories, working with more than 15 production houses.",
+    action: { label: "View Sweater", href: "/products/sweater" },
+  },
+  {
+    keywords: ["home textile", "bed", "towel", "curtain", "cushion"],
+    reply:
+      "Our home-textile range covers bed sheets, pillow covers, curtains, cushion covers, terry towels and table linen.",
+    action: { label: "View Home Textile", href: "/products/home-textile" },
+  },
+  {
+    keywords: ["product", "textile", "fabric", "catalogue", "range"],
+    reply:
+      "We supply four product lines: Knit, Woven, Sweater and Home Textile.",
+    action: { label: "View All Products", href: "/products" },
+  },
+  {
+    keywords: ["quality", "aql", "inspection", "certif", "oeko", "wrap", "sedex", "bsci", "gots", "compliance"],
+    reply:
+      "Quality teams guide development through pre-production, run at least two in-line audits and complete a final inspection before delivery. Our work is supported by OEKO-TEX®, WRAP, Sedex, BSCI, GOTS and GRS standards.",
+    action: { label: "See Our Process", href: "/our-process" },
+  },
+  {
+    keywords: ["process", "step", "how do you work", "workflow", "stage"],
+    reply:
+      "Seven connected stages: product development, merchandising, vendor selection, production management, quality assurance, compliance and logistic support.",
+    action: { label: "See Our Process", href: "/our-process" },
+  },
+  {
+    keywords: ["factory", "own factory", "production line", "capacity"],
+    reply:
+      "Beyond our own facilities we work with a vetted network of partner factories across Bangladesh.",
+    action: { label: "Our Own Factory", href: "/own-factory" },
   },
   {
     keywords: ["contact", "email", "phone", "call", "reach", "talk"],
-    reply: "You can reach us at info@morgandesignbd.com or +880 2 1234 5678, or use the contact form.",
-    action: { label: "Go to Contact Form", href: "#contact" },
+    reply: `You can reach us at ${contactDetails.email} or ${contactDetails.phones[0]}. Our team works ${contactDetails.hours}.`,
+    action: { label: "Go to Contact", href: "/contact-us" },
   },
   {
     keywords: ["address", "location", "office", "where"],
-    reply: "Our corporate office is at Morgan Tower, Gulshan Avenue, Dhaka 1212, Bangladesh.",
-    action: { label: "Go to Contact", href: "#contact" },
+    reply: `Our Bangladesh office is at ${contactDetails.address}.`,
+    action: { label: "Go to Contact", href: "/contact-us" },
   },
   {
-    keywords: ["price", "quote", "cost", "moq", "budget"],
+    keywords: ["price", "quote", "cost", "moq", "budget", "order"],
     reply:
-      "Pricing depends on your product specs and order volume — the fastest way to get a quote is through the contact form with your project details.",
-    action: { label: "Open Contact Form", href: "#contact" },
+      "Pricing depends on your product specification and order volume — send us your details and our team will come back with a quote.",
+    action: { label: "Get a Quote", href: "/contact-us" },
   },
   {
     keywords: ["logistic", "shipping", "delivery", "freight", "supply chain"],
-    reply: "We manage end-to-end freight forwarding and supply chain logistics to distribution centers worldwide.",
-    action: { label: "View Services", href: "#services" },
-  },
-  {
-    keywords: ["gallery", "factory", "operation", "photo"],
-    reply: "Take a look inside our production floor and quality inspections.",
-    action: { label: "View Gallery", href: "#gallery" },
+    reply:
+      "We coordinate the complete logistics process with specialists worldwide, using accurate documentation and current customs knowledge.",
+    action: { label: "See Our Process", href: "/our-process" },
   },
   {
     keywords: ["hello", "hi", "hey"],
@@ -89,8 +130,8 @@ function getBotReply(input: string): { text: string; action?: ChatAction } {
   const match = FAQ.find((entry) => entry.keywords.some((keyword) => lower.includes(keyword)));
   if (match) return { text: match.reply, action: match.action };
   return {
-    text: "Thanks for the message — for detailed requirements, please fill out the contact form and our team will follow up personally.",
-    action: { label: "Go to Contact Form", href: "#contact" },
+    text: "Thanks for the message — for detailed requirements, please send us your project details and our team will follow up personally.",
+    action: { label: "Go to Contact", href: "/contact-us" },
   };
 }
 
@@ -99,44 +140,109 @@ export default function AIChatWidget() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  /** Download progress for the first-load model fetch, or null when idle. */
+  const [loadPercent, setLoadPercent] = useState<number | null>(null);
   const nextId = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
+  /** Subject of the last confident answer, so follow-ups have context. */
+  const lastTopic = useRef<string | undefined>(undefined);
+  /** Prevents the greeting overwriting a restored conversation. */
+  const restored = useRef(false);
+  const router = useRouter();
+
+  // Restore any conversation from earlier in this browser session.
+  useEffect(() => {
+    const stored = loadConversation();
+    if (stored.length > 0) {
+      setMessages(stored);
+      nextId.current = Math.max(...stored.map((message) => message.id)) + 1;
+      restored.current = true;
+    }
+  }, []);
 
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
+    if (isOpen && messages.length === 0 && !restored.current) {
       setMessages([{ id: nextId.current++, role: "bot", text: GREETING }]);
     }
   }, [isOpen, messages.length]);
 
   useEffect(() => {
+    if (messages.length > 0) saveConversation(messages);
+  }, [messages]);
+
+  useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, isTyping]);
 
-  const submitText = (rawText: string) => {
-    const text = rawText.trim();
-    if (!text) return;
-    setMessages((current) => [...current, { id: nextId.current++, role: "user", text }]);
-    setIsTyping(true);
-    window.setTimeout(() => {
-      const reply = getBotReply(text);
-      setMessages((current) => [
-        ...current,
-        { id: nextId.current++, role: "bot", text: reply.text, action: reply.action },
-      ]);
+  // Begin loading the model as soon as the panel opens, so the first answer is
+  // ready by the time the visitor finishes typing.
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!detectCapabilities().supported) return;
+
+    warmUp((update) => {
+      if (typeof update.progress === "number" && update.progress < 100) {
+        setLoadPercent(Math.round(update.progress));
+      } else if (update.status === "ready" || update.progress === 100) {
+        setLoadPercent(null);
+      }
+    });
+  }, [isOpen]);
+
+  const submitText = useCallback(
+    async (rawText: string) => {
+      const text = rawText.trim();
+      if (!text) return;
+
+      setMessages((current) => [...current, { id: nextId.current++, role: "user", text }]);
+      setIsTyping(true);
+
+      const semantic = detectCapabilities().supported ? await semanticAnswer(text, lastTopic.current) : null;
+
+      if (semantic) {
+        if (semantic.confident) lastTopic.current = semantic.sources[0]?.title;
+        setMessages((current) => [
+          ...current,
+          {
+            id: nextId.current++,
+            role: "bot",
+            text: semantic.text,
+            action: semantic.action,
+            sources: semantic.sources,
+          },
+        ]);
+      } else {
+        // No model, or it failed to load — the original keyword answers still work.
+        const reply = getBotReply(text);
+        setMessages((current) => [
+          ...current,
+          { id: nextId.current++, role: "bot", text: reply.text, action: reply.action },
+        ]);
+      }
+
       setIsTyping(false);
-    }, 650 + Math.random() * 500);
-  };
+    },
+    [],
+  );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    submitText(draft);
+    playCue("tap");
+    void submitText(draft);
     setDraft("");
   };
 
-  const goToSection = (href: string) => {
-    const target = document.querySelector<HTMLElement>(href);
-    if (!target) return;
-    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 78, behavior: "smooth" });
+  const followAction = (href: string) => {
+    playCue("tap");
+    // In-page anchors scroll; everything else is a real route on this site.
+    if (href.startsWith("#")) {
+      const target = document.querySelector<HTMLElement>(href);
+      if (!target) return;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 78, behavior: "smooth" });
+      return;
+    }
+    // Client-side navigation keeps the conversation alive across pages.
+    router.push(href);
   };
 
   return (
@@ -144,7 +250,10 @@ export default function AIChatWidget() {
       <button
         type="button"
         className={`ai-chat-launcher${isOpen ? " is-open" : ""}`}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          playCue(isOpen ? "tap" : "open");
+          setIsOpen((current) => !current);
+        }}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
       >
@@ -164,7 +273,15 @@ export default function AIChatWidget() {
                 <span>Usually replies instantly</span>
               </div>
             </div>
-            <button type="button" className="ai-chat-close" onClick={() => setIsOpen(false)} aria-label="Close chat">
+            <button
+              type="button"
+              className="ai-chat-close"
+              onClick={() => {
+                playCue("tap");
+                setIsOpen(false);
+              }}
+              aria-label="Close chat"
+            >
               <i className="bi bi-x-lg" aria-hidden="true" />
             </button>
           </div>
@@ -172,12 +289,26 @@ export default function AIChatWidget() {
           <div className="ai-chat-messages" ref={listRef}>
             {messages.map((message) => (
               <div className={`ai-chat-bubble ai-chat-bubble-${message.role}`} key={message.id}>
-                <span>{message.text}</span>
+                <span className="ai-chat-text">{message.text}</span>
+                {message.sources && message.sources.length > 0 && (
+                  <span className="ai-chat-sources">
+                    <span>From:</span>
+                    {message.sources.map((source) => (
+                      <button
+                        type="button"
+                        key={`${message.id}-${source.href}-${source.title}`}
+                        onClick={() => followAction(source.href)}
+                      >
+                        {source.title}
+                      </button>
+                    ))}
+                  </span>
+                )}
                 {message.action && (
                   <button
                     type="button"
                     className="ai-chat-action"
-                    onClick={() => goToSection(message.action!.href)}
+                    onClick={() => followAction(message.action!.href)}
                   >
                     {message.action.label}
                     <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -185,7 +316,16 @@ export default function AIChatWidget() {
                 )}
               </div>
             ))}
-            {isTyping && (
+            {isTyping && loadPercent !== null && (
+              <div className="ai-chat-bubble ai-chat-bubble-bot ai-chat-loading" role="status">
+                <span>Getting ready… {loadPercent}%</span>
+                <span className="ai-chat-loading-bar" aria-hidden="true">
+                  <i style={{ width: `${loadPercent}%` }} />
+                </span>
+                <span className="ai-chat-loading-note">First answer only — this is saved for next time.</span>
+              </div>
+            )}
+            {isTyping && loadPercent === null && (
               <div className="ai-chat-bubble ai-chat-bubble-bot ai-chat-bubble-typing" aria-label="Assistant is typing">
                 <span />
                 <span />
@@ -200,7 +340,10 @@ export default function AIChatWidget() {
                 type="button"
                 className="ai-chat-prompt"
                 key={quick.label}
-                onClick={() => submitText(quick.prompt)}
+                onClick={() => {
+                  playCue("tap");
+                  void submitText(quick.prompt);
+                }}
                 disabled={isTyping}
               >
                 {quick.label}

@@ -7,3 +7,9 @@ out/
 test-results/
 playwright-report/
 .edge-preview-profile*/
+.tools/
+
+# Raw source files for the AI build. The extracted text in content/ and the
+# generated index in public/ai/ are committed; these originals are not.
+assets-live/
+ai-check.png

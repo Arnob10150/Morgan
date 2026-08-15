@@ -3,6 +3,10 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "aos/dist/aos.css";
 import "./globals.css";
+import AIChatWidget from "./AIChatWidget";
+import ClientEffects from "./ClientEffects";
+import SiteFooter from "./components/SiteFooter";
+import SiteHeader from "./components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Morgan Design BD | Premium Apparel & Textile Manufacturing",
@@ -21,8 +25,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           rel="stylesheet"
         />
       </head>
-      <body data-bs-spy="scroll" data-bs-target="#mainNav" data-bs-offset="80">
-        {children}
+      <body>
+        <SiteHeader />
+        <ClientEffects />
+        <AIChatWidget />
+        <main>{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
